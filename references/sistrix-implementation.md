@@ -280,17 +280,21 @@ and re-read the saved list after each competitor** (observed on one
 account at last verification). Return in a brand or competitor field
 submits the whole settings form, and the typed text can end up appended
 to the existing value (a brand saved as its name twice, run together).
-Adding an alternative spelling to a competitor added in the same session
-replaced that competitor's primary name; the fix is to add the plain name
-back as a spelling. Neither failure shows an error, so only the re-read
-catches it.
+**Save new competitors before adding their spellings.** An alternative
+spelling added to a competitor that had not been saved yet replaced its
+primary name; with Save between typing the names and adding spellings,
+the primaries held. If a primary was replaced, re-star the right spelling
+in the badge menu ("Choose primary spelling"). Neither failure shows an
+error, so only the re-read catches it.
 
 **Alias pass (core §9.3).** The own-brand recognition list takes the
 full output of the core's alias pass — acronym, hyphenation and spacing
 variants, declined forms, legal-form suffix, other-language names.
-Whether a competitor slot takes aliases beside its name is **to verify**
-on the settings page; until it does, a competitor's acronym or declined
-form can surface as an entity of its own. How SISTRIX matches (case,
+Competitor slots take alternative spellings too (verified at last check):
+each slot holds several (a retailer under its brand, its domain and its
+lower-case form), added through the competitor's badge → Alternative
+spelling → confirm. Without them a competitor's acronym or declined form
+can surface as an entity of its own. How SISTRIX matches (case,
 substring, whole word) is undocumented, so the list is the only control.
 The core's post-first-run positive control reads here as: open the
 tracker's environment view in the UI and look for a roster brand listed
