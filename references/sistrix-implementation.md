@@ -14,7 +14,7 @@ Part of the **sistrix-tracking-strategy-builder** skill (CC BY 4.0 — Eoghan He
 - 9.4 — Tag taxonomy: the tag-position convention and tag naming
 - 9.7 — The brand-mention tag
 - 12 — Write: the CSV import contract, upload settings, the import dialog's country caveat, changing a prompt's market, removing prompts (UI-only), verification (API re-read plus the UI flag-and-language check)
-- 13 — Analyse: what the API serves for tracker prompts, what it cannot, and the two UI routes to per-answer visibility
+- 13 — Analyse: what the API serves for tracker prompts, what it cannot, the two UI routes to per-answer visibility, and why the UI reads stay out of scheduled runs
 - 15 — SISTRIX gate items
 
 **Verification note.** Every platform fact below was observed at last
@@ -608,7 +608,8 @@ in one account at last check:
 Record the check (view, period, number of prompts checked, any prompt
 whose flag or language disagreed with the upload settings, and the fix
 applied) in the verification log. The first Analyse waits for the first
-complete run at the chosen frequency (§4.12) — and for this check.
+complete run at the chosen frequency (§4.12) — and for this check, which
+is a UI read and so runs in an attended session (§13).
 
 ---
 
@@ -674,6 +675,18 @@ any number, then:
   in the window (e.g. four engines × six runs = 24). A prompt whose execution
   count is far off that product was added mid-window or did not run — handle
   it explicitly rather than letting it distort the denominator (core §13.4).
+- **The UI reads stay out of scheduled runs.** The SISTRIX UI login
+  lapses within days while the MCP's OAuth keeps working (observed on one
+  account at last verification), so an unattended run looks healthy until
+  its first UI call lands on a login page, and can then deliver only
+  `brand_found` tallies. As long as the API serves no execution counts
+  (recheck at each verification), a scheduled run takes only the API
+  reads in this section and reports no visibility figure. The per-answer
+  share, executions, the §12 flag-and-language check and any answer-text
+  reading go to an attended session, booked for a time the user is
+  working so a lapsed login can be restored on the spot. Open that session
+  with one navigation to the tracker URL as a login probe before any
+  read.
 - **Competitor share of voice**: `ai_tracker view=competitors` is the only
   competitor figure the API exposes for tracker prompts, and it aggregates
   across all prompts including branded ones. Report it as "all-prompts
@@ -733,7 +746,9 @@ Add to the core's gates:
   taken from it; **no `brand_found` tally reported as visibility** — where a
   visibility figure is needed, the per-answer share is pulled from the UI
   by-tags view with the period recorded (§13), the tags table checked for a
-  second page, and any renamed tag's ghost row summed in.
+  second page, and any renamed tag's ghost row summed in; that pull, and
+  the first Analyse as a whole, run in an attended session, never a
+  scheduled one (§13).
 - **Pre-Phase-B (§15.3):** no tracker hash, upload filename or quota
   figure on a stakeholder slide; competitor rankings from the aggregate
   view either excluded or explicitly labelled as all-prompts; **every
