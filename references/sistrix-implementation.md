@@ -7,7 +7,7 @@ Part of the **sistrix-tracking-strategy-builder** skill (CC BY 4.0 — Eoghan He
 **Contents:**
 
 - 7 — Intake-state fields
-- 8 — Intake: tracker reads, known API gaps, the fixed prompt pool as a source
+- 8 — Intake: tracker reads, the UI branch without API reads, known API gaps, the fixed prompt pool as a source
 - 9.1 — Prompt volume: the update-quota budget formula, daily vs weekly, the crawl-history run rate
 - 9.2 — Market scope: the country and language lists, and the check timing
 - 9.3 — Competitor configuration and the alias pass
@@ -65,6 +65,21 @@ Extend the core §7.2 `platform:` block with:
 - `ai_tracker view=sources_domains` / `sources_urls` — the domains and
   URLs the engines cite for the tracker's prompts; the source-authority
   input for core §13 and §14.
+
+### Without API reads — the UI branch
+
+Where the client permits no SISTRIX API or MCP reads (core §8.1,
+`permitted_read_routes`), Ring 1 runs on what the client reads off the
+tracker in the SISTRIX UI and supplies: the prompt inventory with tags,
+country flag and language from **prompts → by prompts** (§13), and the
+competitor roster and cited domains and URLs from whichever tracker
+views show them (not mapped here; ask the client to name the view).
+Whether a view offers a file download is not recorded either: ask for the file where the view has one, otherwise a
+copy of the table with its period and page count named (both views
+paginate, §13). Ask in one message, naming the read each item replaces,
+and record which one fed each field. Every later read — the loop
+refresh, verification (§12) and Analyse (§13) — waits on the same
+supply, and a scheduled run on this route takes no reads at all.
 
 ### Known API gaps — say so when asking the user
 
@@ -617,6 +632,11 @@ is a UI read and so runs in an attended session (§13).
 
 Read `sistrix-mcp` "AI visibility — branded vs discovery" before reporting
 any number, then:
+
+(Without API reads — §8, "the UI branch" — the API bullets below wait on
+the client's copy of the matching UI view; the per-answer share already
+comes from the UI. The client runs the attended read, the agent names
+the view, period and pages, and every figure carries its window.)
 
 - **Own-brand presence and position**, per cohort: `ai_tracker
   view=prompts`, deduped, split by the `type:` tag and by the first tag
