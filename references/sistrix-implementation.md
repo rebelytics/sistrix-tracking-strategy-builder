@@ -14,7 +14,7 @@ Part of the **sistrix-tracking-strategy-builder** skill (CC BY 4.0 — Eoghan He
 - 9.4 — Tag taxonomy: the tag-position convention and tag naming
 - 9.7 — The brand-mention tag
 - 12 — Write: the CSV import contract, upload settings, the import dialog's country caveat, changing a prompt's market, removing prompts (UI-only), verification (API re-read plus the UI flag-and-language check)
-- 13 — Analyse: what the API serves for tracker prompts, what it cannot, the two UI routes to per-answer visibility, and why the UI reads stay out of scheduled runs
+- 13 — Analyse: what the API serves for tracker prompts, what it cannot, the two UI routes to per-answer visibility, the prompts filter by cited URL or domain, and why the UI reads stay out of scheduled runs
 - 15 — SISTRIX gate items
 
 **Verification note.** Every platform fact below was observed at last
@@ -722,6 +722,19 @@ the view, period and pages, and every figure carries its window.)
   highest-leverage action is standing within those intermediaries (core
   §11, pattern library; `sistrix-mcp` "Why doesn't our directory rank
   convert" recipe).
+- **Which prompts cite a given URL or domain is a UI read, and a lower
+  bound.** The API's sources views aggregate over the whole prompt set, so
+  they cannot answer "which prompts cite URL X". In **Sources (URLs)**, a
+  row's prompt-count cell links to the prompts view filtered on that URL —
+  `…/prompts?filters=[["url","=","<url>"]]` — and
+  `[["domain","=","<domain>"]]` typed into the URL filters on a domain the
+  same way. The filtered view states no window, can miss a prompt whose
+  answer cites the URL, and its per-URL count can differ from the API's
+  `prompt_count` for the same URL (observed on one tracker at last
+  verification). Report the list as "at least these prompts", and before
+  citing a specific prompt–source pair, open the prompt's detail panel and
+  find the URL in that answer's Sources list. Like every UI read here, it
+  runs in an attended session.
 - **Per-engine variance**: the `models` field on each prompt row says
   which engines the prompt ran on; a large gap between engines on the
   same prompt is the trigger for engine-level reading (core §13
