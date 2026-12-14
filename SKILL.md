@@ -5,7 +5,7 @@ license: CC-BY-4.0
 metadata:
   author: Eoghan Henn and contributors
   source: https://github.com/rebelytics/sistrix-tracking-strategy-builder
-  version: "1.10.0"
+  version: "1.11.0"
 ---
 
 # SISTRIX Tracking Strategy Builder
@@ -167,7 +167,7 @@ first, then the SISTRIX file. Load triggers are mandatory.
 
 | File | Sections | Load trigger |
 |---|---|---|
-| `references/sistrix-implementation.md` | §7 intake-state fields · §8 tracker reads, the UI branch where the client permits no API reads, and the fixed-pool intake source · §9.1 quota budget formula, the crawl-history run rate, the frequency trade-off and the subsample test for daily-vs-weekly · §9.2 the country and language lists and when to check them · §9.3 competitor configuration and the alias pass · §9.4 tag conventions and tag naming · §9.7 the brand-mention tag · §12 CSV contract, upload, the import dialog's country caveat and how a prompt's market can and cannot be changed, the UI-only removal path, verification (API re-read plus the mandatory UI flag-and-language check) · §13 Analyse reads, including the two UI routes to per-answer visibility, the prompts filter by cited URL or domain, and which reads a scheduled run may take · §15 SISTRIX gate items | After the corresponding core file, before the first SISTRIX read of an Intake step, before sizing any prompt budget, before fixing the market scope, before authoring or validating a CSV, before deciding or defending a run frequency, and before any Analyse read |
+| `references/sistrix-implementation.md` | §7 intake-state fields · §8 tracker reads, the UI branch where the client permits no API reads, and the fixed-pool intake source · §9.1 quota budget formula, the crawl-history run rate, the frequency trade-off and the subsample test for daily-vs-weekly · §9.2 the country and language lists and when to check them · §9.3 competitor configuration and the alias pass · §9.4 tag conventions and tag naming · §9.7 the brand-mention tag · §12 CSV contract, upload, the import dialog's country caveat and how a prompt's market can and cannot be changed, the UI-only removal path, verification (API re-read plus the mandatory UI flag-and-language check) · §13 Analyse reads, including the two UI routes to per-answer visibility, the prompt history module for per-prompt time series and event-impact reads, the prompts filter by cited URL or domain, and which reads a scheduled run may take · §15 SISTRIX gate items | After the corresponding core file, before the first SISTRIX read of an Intake step, before sizing any prompt budget, before fixing the market scope, before authoring or validating a CSV, before deciding or defending a run frequency, and before any Analyse read |
 
 ---
 

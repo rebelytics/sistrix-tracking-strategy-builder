@@ -14,7 +14,7 @@ Part of the **sistrix-tracking-strategy-builder** skill (CC BY 4.0 — Eoghan He
 - 9.4 — Tag taxonomy: the tag-position convention and tag naming
 - 9.7 — The brand-mention tag
 - 12 — Write: the CSV import contract, upload settings, the import dialog's country caveat, changing a prompt's market, removing prompts (UI-only), verification (API re-read plus the UI flag-and-language check)
-- 13 — Analyse: what the API serves for tracker prompts, what it cannot, the two UI routes to per-answer visibility, the prompts filter by cited URL or domain, and why the UI reads stay out of scheduled runs
+- 13 — Analyse: what the API serves for tracker prompts, what it cannot, the two UI routes to per-answer visibility, event-impact reads and the prompt history module, the whole-project Changes panel, the prompts filter by cited URL or domain, and why the UI reads stay out of scheduled runs
 - 15 — SISTRIX gate items
 
 **Verification note.** Every platform fact below was observed at last
@@ -659,7 +659,9 @@ the view, period and pages, and every figure carries its window.)
 - **Visibility for a stakeholder deliverable = the share of answers naming
   the brand, with executions as the denominator, over a stated period — and
   that data is UI-only.** Route, in the tracker's prompts area:
-  **prompts → by tags → period selector** (1d / 7d / 14d / 30d / 90d). In
+  **prompts → by tags → period selector** (1d / 7d / 14d / 30d / 90d; on a
+  young project the longer periods stay disabled until enough data has
+  been collected). In
   that view, **"Visibility score" is the share of executions naming the
   brand** and **"Executions" is the denominator**; the **nested prompt rows
   under each tag carry the same two figures per prompt**, which is the level
@@ -695,6 +697,48 @@ the view, period and pages, and every figure carries its window.)
   in the window (e.g. four engines × six runs = 24). A prompt whose execution
   count is far off that product was added mid-window or did not run — handle
   it explicitly rather than letting it distort the denominator (core §13.4).
+- **An event-impact claim reads a time series, never the period
+  comparison.** The prompt table's "vs last time period" delta compares
+  its window with the one before; on a young project the widest enabled
+  comparison is the last month against the month before (observed on one
+  project at last verification: the three-month window and the 60/90/180
+  day comparisons stayed disabled). Before using any period comparison,
+  check that the "before" window ends before the event. When the preset
+  windows straddle it, read the prompt's weekly history (below) and mark
+  the event date on it. The failure shape: both windows fall mostly after
+  a listing went live, and their difference is presented as its impact.
+- **Per-prompt time series: the prompt history module.** The prompt
+  detail panel loads its history from a module whose path has the shape
+  `…/prompt/<engine prompt id>/lang/all/page/<n>/_action/_project_prompt_history/…`.
+  Fetched same-origin from the logged-in tracker page, it returns every
+  run for one engine, 25 rows per page, each with the date, the brand
+  position and the full answer with its source links (observed on one
+  project at last verification). It is the route for any per-prompt
+  series of mentions, positions, or citations of a given domain or URL;
+  the API and the prompt table serve aggregates only.
+  - **Read the four engine ids from the panel's engine tabs; never derive
+    them.** Each prompt has one id per engine, and the prompt row's link
+    carries one engine's id only. Guessing the others as consecutive
+    numbers failed for a large share of prompts: ids skip, step by two or
+    interleave.
+  - **Page with `/page/<n>`** until a page returns fewer than 25 rows.
+  - **Positive control before trusting a series:** reconcile one prompt's
+    named answers over the last 30 days with the by-prompts row for the
+    same window. A mismatch means a page or an engine is missing.
+  - **Read the module, not the panel chart.** The chart is an SVG whose
+    points mark named days, not runs.
+- **The Changes panel is a whole-project summary.** The prompts view's
+  Changes panel compares four recent weeks with the four before: brand
+  share per engine, prompts named per week, and won and lost answers with
+  a probable cause. A domain filter in the URL and a ticked tag filter
+  showed their chips and left its totals and the prompt count unchanged
+  (observed on one project at last verification), so its headline figure
+  includes the branded prompts. Quote it only as a whole-project figure.
+  Take a segment's before/after (unbranded prompts, prompts citing one
+  source) from that segment's per-prompt rows in the by-prompts list or
+  from the history module. A filter chip on screen is not proof: confirm
+  that a total moved before reading a filtered figure. Check the panel's
+  stated causes against the answers before repeating them.
 - **The UI reads stay out of scheduled runs.** The SISTRIX UI login
   lapses within days while the MCP's OAuth keeps working (observed on one
   account at last verification), so an unattended run looks healthy until
@@ -722,6 +766,12 @@ the view, period and pages, and every figure carries its window.)
   highest-leverage action is standing within those intermediaries (core
   §11, pattern library; `sistrix-mcp` "Why doesn't our directory rank
   convert" recipe).
+  In the UI Sources view, a row's prompt count may count answers (prompt
+  × engine) rather than distinct prompts: a run-level read of the history
+  module matched one day's "prompts" figure to the answers, which came
+  from fewer distinct prompts (one reading on one project, not confirmed
+  with SISTRIX). Say "answers", or reconcile against the module, before
+  quoting it as a prompt count.
 - **Which prompts cite a given URL or domain is a UI read, and a lower
   bound.** The API's sources views aggregate over the whole prompt set, so
   they cannot answer "which prompts cite URL X". In **Sources (URLs)**, a
@@ -788,7 +838,8 @@ Add to the core's gates:
   visibility figure expressed as "named in x of N answers" with the answer
   count and the window in the caption** (core §13.5 and the §14 never-list),
   and any per-question at-least-once figure either dropped or labelled as
-  such beside the per-answer share.
+  such beside the per-answer share; every before/after-an-event figure
+  read from a series whose "before" window ends before the event (§13).
 - **Frequency decisions (§15.2):** no daily-vs-weekly recommendation
   supported by a comparison between markets running at different
   frequencies — the subsample test (§9.1) is the only read that answers it.
