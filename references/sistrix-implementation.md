@@ -7,7 +7,7 @@ Part of the **sistrix-tracking-strategy-builder** skill (CC BY 4.0 — Eoghan He
 **Contents:**
 
 - 7 — Intake-state fields
-- 8 — Intake: tracker reads, the UI branch without API reads, known API gaps, the fixed prompt pool as a source
+- 8 — Intake: tracker reads, the UI branch without API reads, known API gaps, the fixed prompt pool and topic research as sources
 - 9.1 — Prompt volume: the update-quota budget formula, daily vs weekly, the crawl-history run rate
 - 9.2 — Market scope: the country and language lists, and the check timing
 - 9.3 — Competitor configuration and the alias pass
@@ -95,26 +95,60 @@ supply, and a scheduled run on this route takes no reads at all.
 
 SISTRIX's pre-built AI Visibility Index runs a very large fixed prompt
 pool. It is not customisable, but it is an intake source (core §8.5,
-"existing AI visibility data"): `ai_entity view=prompts` returns the pool
-prompts on which the brand is already mentioned, `ai_entity
-view=competition` returns co-occurring entities (a mix of real rivals and
-topical concepts — filter the concepts out before treating it as a
-competitor list), and `ai_top` gives the global sources and brands in the
-category. Use them to seed the discovery prompts and the competitor
-shortlist; never copy pool prompts into the tracker unfiltered — they are
-not authored against the brand's demand data.
+"existing AI visibility data"): `ai_check view=prompts` with the brand or
+domain returns pool prompts on which it is already mentioned, and
+`ai_check view=competitors` the brands named beside it — check that list
+for topical concepts before treating it as a competitor list. Use them to
+seed the discovery prompts and the competitor shortlist; never copy pool
+prompts into the tracker unfiltered — they are not authored against the
+brand's demand data.
 
-**Tool names in this sub-section are unverified.** `ai_entity` and `ai_top`
-were not visible in the MCP's announced tool list at last check; the server
-has since consolidated most of its surface into view-parameter tools, and
-`ai_check` covers the per-entity readings. Resolve the names against
-`sistrix-mcp`'s name-mapping table and the live schema before running any of
-these calls — the *intake source* is real whatever the tool is called.
+The older names `ai_entity` (per-entity views, now `ai_check`) and
+`ai_top` (global Top-N sources and brands) are not on the MCP surface at
+last check, and `ai_top` has no equivalent there (`sistrix-mcp`,
+name-mapping table). Resolve any name against the live schema before
+the call — the *intake source* is real whatever the tool is called.
+
+### Topic research as an intake source
+
+`ai_topicresearch` serves SISTRIX's topic database, and SISTRIX presents
+it as a route to tracker prompt sets. It is a second intake source beside
+the pool, run as a funnel that the user steers:
+
+1. **`view=overview`** for each seed keyword: topic count and the
+   journey-stage and intent mix. It takes no country, so it cannot
+   confirm coverage in one market; zero topics means the database does
+   not cover the term yet (try the parent term), not that nobody asks.
+2. **`view=list`** filtered by `journey_stage` or `intent` and by
+   `country`. The schema states 1 credit per returned topic, so agree
+   `limit` with the user first.
+3. **A relevance pass, then the user selects the topics.** The keyword
+   match was a substring match at last verification, so a list carries topics where the term
+   only appears inside another word or name — a "rope" seed returns
+   "europe" travel topics.
+4. **`view=topic`** per selected topic: the per-model prompt library,
+   plus `unasked_questions` and `next_likely_prompt`, which are a second
+   prompt source in their own right. Its credit cost is not stated in
+   the schema; state it to the user only as SISTRIX documents it, and
+   say so where it is not documented.
+5. **Filter every row before it enters the set:** drop brand-naming
+   prompts unless they are wanted for the branded cohort, keyword
+   strings that are not conversational prompts, broken placeholders and
+   duplicates of the existing set; check each row's market, since a
+   country-filtered list can return a topic from another market.
+6. **Author the survivors into the §12 CSV** with this skill's tags —
+   topic-view prompts arrive lowercase and untagged — and against the
+   brand's demand data, like any other candidate.
+
+Never copy a topic library into the tracker unfiltered. The route skews
+informational (observed on one test set at last verification):
+commercial and provider-selection questions rarely came back, so the
+commercial cohort still needs its own authoring (core §9.9).
 
 **Query-fanout harvest (core §8.2 Step A).** SISTRIX does not expose the
 engines' fanout sub-queries. Run the harvest through any engine or tool
-that does, or fall back to the pool's `ai_entity view=prompts` as the
-adjacent-question signal.
+that does, or fall back to the pool's `ai_check view=prompts` or a
+topic's `next_likely_prompt` as the adjacent-question signal.
 
 ---
 
@@ -159,7 +193,9 @@ contains the weekly case. Two reads off one daily subset settle it:
 
 Pick the daily subset to be representative of the set as a whole (a slice of
 each category, not one category), and run it long enough that the weekly
-subsample has three or more points. Core §12.7 holds the platform-agnostic
+subsample has three or more points. The per-run series come from the prompt
+history module (§13), one module read per prompt × engine: its rules on
+empty responses and engine ids apply. Core §12.7 holds the platform-agnostic
 form of this rule and the uneven-evidence consequence of having already run a
 mixed-frequency setup.
 
@@ -607,6 +643,13 @@ in one account at last check:
   exist only near the current page, so loop to the highest available `N`
   and repeat until no higher one appears; a single-page read of a
   multi-page list silently passes the unread prompts.
+- **Read it by clicking, not fetching.** A GET of the view's URL or of the
+  module behind it returned the page shell without rows (observed at
+  last verification). Click each page
+  anchor in the open page and read the table rows' cell text after each
+  page loads; run the loop detached from the tool call (started in one
+  call, its collected rows read in a later one), since a full list can
+  take longer than one call allows.
 - **What else the row carries:** a **Visibility score** (share of
   executions naming the brand) and **Executions** for the period in the
   URL — the per-answer figures §13 needs, without going through the
@@ -690,7 +733,8 @@ the view, period and pages, and every figure carries its window.)
     the URL, plus the country flag and language — so one pull serves both
     the per-prompt table and the §12 market check. It has no tag nesting to
     expand, but it paginates through hidden `span.page-lnk-N` anchors that
-    appear only near the current page (§12, Verification), and it lists
+    appear only near the current page and is read by clicking them, never
+    by fetching its URL (§12, Verification), and it lists
     only prompts with runs in the period, so a prompt missing from it is
     either unrun or wrongly filtered, not absent from the tracker.
   Sanity-check the result: executions per prompt should equal engines × runs
@@ -720,8 +764,20 @@ the view, period and pages, and every figure carries its window.)
     them.** Each prompt has one id per engine, and the prompt row's link
     carries one engine's id only. Guessing the others as consecutive
     numbers failed for a large share of prompts: ids skip, step by two or
-    interleave.
-  - **Page with `/page/<n>`** until a page returns fewer than 25 rows.
+    interleave. A tab's request can complete after the next prompt's panel
+    opens and land in that prompt's capture, so wait several seconds after
+    the last tab click before moving on, or attribute late requests by
+    click order. Then confirm each id from its own response: the run rows'
+    detail cell names the engine.
+  - **An empty or row-less 200 is a miss, never "no runs".** Read in bulk,
+    the module answered HTTP 200 with an empty body, or a body with no
+    parsed rows, for most ids on a first pass (observed on one project at
+    last verification). Count such a response as failed and retry with backoff;
+    only a response with rows is data.
+  - **Page with `/page/<n>` only as far as the window needs.** Page 1
+    holds the 25 newest runs, so a window of 25 runs or fewer needs no
+    further page; past that, page until the window is covered or a page
+    with rows returns fewer than 25.
   - **Positive control before trusting a series:** reconcile one prompt's
     named answers over the last 30 days with the by-prompts row for the
     same window. A mismatch means a page or an engine is missing.
