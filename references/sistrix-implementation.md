@@ -116,9 +116,11 @@ it as a route to tracker prompt sets. It is a second intake source beside
 the pool, run as a funnel that the user steers:
 
 1. **`view=overview`** for each seed keyword: topic count and the
-   journey-stage and intent mix. It takes no country, so it cannot
-   confirm coverage in one market; zero topics means the database does
-   not cover the term yet (try the parent term), not that nobody asks.
+   journey-stage and intent mix. It **ignores `country` silently** — the
+   same keyword with and without one returned identical payloads at last
+   verification — so it cannot confirm coverage in one market; zero topics
+   means the database does not cover the term yet (try the parent term),
+   not that nobody asks.
 2. **`view=list`** filtered by `journey_stage` or `intent` and by
    `country`. The schema states 1 credit per returned topic, so agree
    `limit` with the user first.
@@ -126,7 +128,14 @@ the pool, run as a funnel that the user steers:
    match was a substring match at last verification, so a list carries topics where the term
    only appears inside another word or name — a "rope" seed returns
    "europe" travel topics.
-4. **`view=topic`** per selected topic: the per-model prompt library,
+4. **`view=topic`** per selected topic, **passing the same `country` the
+   list call used**. The parameter is not optional here: a `topic_label`
+   from a country-filtered list answers error 6000, "entity not found",
+   without it, which reads as a bad label rather than a missing argument.
+   Omitting `country` anywhere in this funnel selects Germany, so a funnel
+   that filters the list by market and then drops the country on this call
+   works for Germany and fails for every other market. The per-model
+   prompt library,
    plus `unasked_questions` and `next_likely_prompt`, which are a second
    prompt source in their own right. Its credit cost is not stated in
    the schema; state it to the user only as SISTRIX documents it, and
