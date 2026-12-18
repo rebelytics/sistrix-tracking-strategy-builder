@@ -768,7 +768,17 @@ the view, period and pages, and every figure carries its window.)
     opens and land in that prompt's capture, so wait several seconds after
     the last tab click before moving on, or attribute late requests by
     click order. Then confirm each id from its own response: the run rows'
-    detail cell names the engine.
+    detail cell names the engine. An id that still returns no rows after
+    the retries below is replaced by the id on that engine's tab, never
+    dropped: a skipped engine silently shrinks that prompt's denominator.
+  - **Read cited sources from the row's `redirect?u=` links, never its
+    host links.** The `/host/` links in an answer row cover only some of
+    the cited hosts; the redirect links carry the full cited URL for every
+    source (observed on one tracker at last verification). Before building
+    a table on the parse, reconcile the parsed count for one own host
+    against that host's row in `ai_tracker view=sources_hosts` for the
+    same window; a count far below the API's means the parse reads the
+    wrong links.
   - **An empty or row-less 200 is a miss, never "no runs".** Read in bulk,
     the module answered HTTP 200 with an empty body, or a body with no
     parsed rows, for most ids on a first pass (observed on one project at
