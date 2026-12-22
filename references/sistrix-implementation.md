@@ -137,7 +137,9 @@ the pool, run as a funnel that the user steers:
    works for Germany and fails for every other market. The per-model
    prompt library,
    plus `unasked_questions` and `next_likely_prompt`, which are a second
-   prompt source in their own right. Its credit cost is not stated in
+   prompt source in their own right, and `brands` (the topic's leading
+   brands), an input to the competitor roster (§9.3) — sparsely populated,
+   so an empty `brands` is no evidence the topic has no leaders. Its credit cost is not stated in
    the schema; state it to the user only as SISTRIX documents it, and
    say so where it is not documented.
 5. **Filter every row before it enters the set:** drop brand-naming
