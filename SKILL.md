@@ -5,7 +5,7 @@ license: CC-BY-4.0
 metadata:
   author: Eoghan Henn and contributors
   source: https://github.com/rebelytics/sistrix-tracking-strategy-builder
-  version: "1.14.1"
+  version: "1.15.0"
 ---
 
 # SISTRIX Tracking Strategy Builder

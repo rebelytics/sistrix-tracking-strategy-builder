@@ -449,6 +449,14 @@ own presence is computed from `ai_tracker view=prompts` filtered by this
 tag after deduping; the aggregate competitor view cannot be filtered by
 it, so any competitor ranking from that view is quoted with the caveat.
 
+Where the core's §9.7 splits the middle cohort by class (suppliers vs
+rival retailers, disjoint), keep `type:competitor` as the one `type:` tag
+and add the class as a further tag, `other-brand:supplier` or
+`other-brand:rival`, after the category in the second-and-later positions
+(§9.4). Each class is its own report row: split the deduped
+`ai_tracker view=prompts` rows of `type:competitor` by the class tag. A `type:competitor` row without a
+class tag is valid only for an entity that genuinely is both.
+
 ---
 
 ## §12 — SISTRIX implementation: Write = CSV upload
